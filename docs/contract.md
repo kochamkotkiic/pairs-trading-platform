@@ -545,20 +545,21 @@ Dodanie nowej strategii lub modelu = nowa klasa z dekoratorem `@register` + impo
 | GET | `/backtests/{run_id}/trades` | – | trade log (§9) jako lista JSON |
 | GET | `/backtests/{run_id}/equity` | – | `equity` (§10.1) |
 | GET | `/backtests/{run_id}/signals` | `?pair_id=` | `signals` dla pary (do wykresu spreadu) |
+| GET | `/backtests/{run_id}/pairs` | – | wybrane pary (§3.1) z `window_id` |
 | GET | `/backtests/compare` | `?ids=1,2,3` | metryki + krzywe kapitału wielu przebiegów |
-| DELETE | `/backtests/{run_id}` | – | 204 |
+| DELETE | `/backtests/{run_id}` | – | 204 (409, gdy przebieg ma status `running`) |
 
-**Statusy przebiegu:** `pending` → `running` → `done` \| `failed`.
+**Statusy przebiegu:** `pending` → `running` → `done` \| `failed`. Naraz działa jedna symulacja, kolejne czekają w kolejce FIFO (`pending`). Przebiegi przerwane restartem API dostają `failed`.
 
-**Błędy:** zawsze `{"detail": "<opis>"}`, kod 422 dla złej konfiguracji, 404 dla brakującego `run_id`.
+**Błędy:** zawsze `{"detail": "<opis>"}`, kod 422 dla złej konfiguracji (także nieznanej nazwy wtyczki), 404 dla brakującego `run_id`.
 
 ---
 
 ## 13. Przechowywanie wyników
 
-**Moduł:** `ptp.db` · **Właściciel:** O3 · **Technologia: kwestia otwarta** (`docs/open-questions.md`, OQ-1)
+**Moduł:** `ptp.db` · **Właściciel:** O3 · **Technologia:** SQLite (tryb WAL) przez SQLAlchemy, plik `results/ptp.sqlite` (OQ-1, uzasadnienie w `docs/ARCHITECTURE.md` §5)
 
-Niezależnie od wybranej technologii przechowujemy:
+Przechowujemy:
 
 | Zbiór | Zawartość |
 |---|---|
@@ -627,3 +628,4 @@ def test_signals_do_not_look_ahead(sample_prices, pairs, strategy, params):
 | 0.1 | 12.11.2026 | O3 | §2.1: ustalony zakres danych od 01.01.2010 do dnia przed pobraniem; wersja `v20261112` (zmiana niełamiąca) |
 | 0.1 | 12.11.2026 | O3 | §9: nowa wartość `exit_reason = "reversal"` dla bezpośredniego odwrócenia pozycji (zmiana niełamiąca, do akceptacji) |
 | 0.1 | 27.11.2026 | O3 | §13: technologia przechowywania wyników (wcześniej PostgreSQL) przeniesiona do kwestii otwartych (OQ-1); zakres przechowywanych danych bez zmian (zmiana niełamiąca) |
+| 0.1 | 04.12.2026 | O3 | §13: technologia przechowywania wyników: SQLite (WAL) przez SQLAlchemy (OQ-1); §12: endpoint `/backtests/{run_id}/pairs`, kolejka FIFO (jedna symulacja naraz), 409 przy usuwaniu działającego przebiegu (zmiany niełamiące) |

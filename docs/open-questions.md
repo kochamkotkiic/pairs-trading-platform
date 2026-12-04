@@ -4,11 +4,13 @@ Decyzje, których zespół jeszcze nie podjął. Nie rozstrzygamy ich w kodzie �
 
 | ID | Pytanie | Status | Od | Właściciel |
 |---|---|---|---|---|
-| OQ-1 | W czym przechowywać wyniki symulacji? | otwarte | 27.11.2026 | O3 |
+| OQ-1 | W czym przechowywać wyniki symulacji? | rozstrzygnięte 04.12.2026 | 27.11.2026 | O3 |
 | OQ-2 | Jak ma wyglądać dashboard? | otwarte | 27.11.2026 | O3 (+O1, O2) |
-| OQ-3 | Jaka będzie finalna infrastruktura platformy? | otwarte | 27.11.2026 | O3 |
+| OQ-3 | Jaka będzie finalna infrastruktura platformy? | rozstrzygnięte 04.12.2026 | 27.11.2026 | O3 |
 
 ## OQ-1: Przechowywanie wyników symulacji
+
+> **Rozstrzygnięcie (04.12.2026):** SQLite w trybie WAL przez SQLAlchemy, jeden plik na osobę (w kontenerze `/app/results/ptp.sqlite`, wolumen Dockera `results`), poza gitem. Dostęp tylko przez `ptp.db.repository`. Z bazy korzystają tylko programy w kontenerach. Uzasadnienie i ograniczenia: `docs/ARCHITECTURE.md` §5.
 
 **Co trzeba przechowywać** (niezależnie od technologii, zakres w `docs/contract.md` §13): przebiegi symulacji z konfiguracją i statusem, dziennik transakcji, krzywą kapitału, metryki, wybrane pary, opcjonalnie sygnały.
 
@@ -35,6 +37,8 @@ Decyzje, których zespół jeszcze nie podjął. Nie rozstrzygamy ich w kodzie �
 **Proponowany krok:** szkic ekranów (np. makieta) do omówienia w zespole, a potem z prowadzącym.
 
 ## OQ-3: Finalna infrastruktura
+
+> **Rozstrzygnięcie (04.12.2026):** każdy uruchamia platformę lokalnie (`docker compose up --build`, potrzebny Docker Desktop), bez wspólnego serwera. Dwie usługi: `api` (FastAPI, port 8000) i `frontend` (Streamlit, port 8501), bez kontenera bazy danych. CI: ruff + pytest (bez dodatkowych usług) oraz sprawdzenie poprawności `docker-compose.yml`. Szczegóły: `docs/ARCHITECTURE.md`.
 
 **Kontekst.** Na razie zakładamy uruchamianie lokalne jednym poleceniem (Docker Compose), bez docelowego serwera. 
 
