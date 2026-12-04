@@ -1,0 +1,14 @@
+# Keep the build context small: data, results and models are mounted, not copied.
+.git
+.venv
+venv
+.idea
+.vscode
+.pytest_cache
+.ruff_cache
+**/__pycache__
+data
+results
+models
+notebooks
+.env

@@ -1,9 +1,46 @@
-# Local stack ("deployment" = one command). Start:  docker compose up -d     Stop:  docker compose down
+# Local platform, one command (docs/ARCHITECTURE.md):
+#   docker compose up --build        start (dashboard: http://localhost:8501, API: http://localhost:8000/docs)
+#   docker compose down              stop (results are kept in the "results" volume)
+#   docker compose run --rm api python -m ptp.run experiments/e1_baseline.yaml   run an experiment
 #
-# Services are added in F1: the API (FastAPI) and the Streamlit frontend.
-# How simulation results are stored is an open question (docs/open-questions.md, OQ-1),
-# so no database service is defined.
+# No database service: results are stored in SQLite inside the api container.
 
 name: ptp
 
-services: {}
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    ports:
+      - "${PTP_API_PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data                    # Parquet prices (shared version, outside git)
+      - ./models:/app/models                # trained ML models (outside git)
+      - ./experiments:/app/experiments:ro   # experiment YAML configs
+      # SQLite in WAL mode needs a Linux filesystem, so results live in a Docker
+      # volume, not in a Windows folder. Back up: docker compose cp api:/app/results ./results-backup
+      - results:/app/results
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "${PTP_FRONTEND_PORT:-8501}:8501"
+    environment:
+      PTP_API_URL: http://api:8000          # service name inside the compose network
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  results:

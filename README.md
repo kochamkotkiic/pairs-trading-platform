@@ -31,7 +31,7 @@ Projekt obejmuje trzy dziedziny:
 
 ## Najważniejsze założenia
 
-- **Dane:** dzienne notowania spółek z S&P 500 (źródło: yfinance) **od 01.01.2010** do ostatniej zakończonej sesji przed dniem pobrania, przechowywane lokalnie w plikach Parquet (wersjonowane). Aktualna wersja zespołu: **`v20261112`** (04.01.2010 – 11.11.2026, 503 spółki). Sposób przechowywania wyników symulacji jest [kwestią otwartą](docs/open-questions.md) (OQ-1).
+- **Dane:** dzienne notowania spółek z S&P 500 (źródło: yfinance) **od 01.01.2010** do ostatniej zakończonej sesji przed dniem pobrania, przechowywane lokalnie w plikach Parquet (wersjonowane). Aktualna wersja zespołu: **`v20261112`** (04.01.2010 – 11.11.2026, 503 spółki); wszyscy używają tej samej kopii danych. Wyniki symulacji zapisujemy w **SQLite**.
 - **Brak podglądania przyszłości:** każda decyzja (wybór par, parametry, trening modelu) opiera się wyłącznie na danych z przeszłości (podejście *walk-forward*).
 - **Realistyczna symulacja:** zlecenia realizowane po cenie otwarcia następnego dnia, z uwzględnieniem prowizji i poślizgu cenowego.
 - **Modułowość:** strategie i modele ML to wymienne wtyczki implementujące wspólne interfejsy.
@@ -40,12 +40,10 @@ Projekt obejmuje trzy dziedziny:
 ## Architektura (w skrócie)
 
 ```
-Dane (Parquet) → Selekcja par → Strategia (sygnały) → Filtr ML → Backtester → Wyniki*
+Dane (Parquet) → Selekcja par → Strategia (sygnały) → Filtr ML → Backtester → Wyniki (SQLite)
                                                                                    ↓
                                     Frontend (Streamlit)  ←──────  API (FastAPI)  ←┘
 ```
-
-\* Sposób przechowywania wyników: kwestia otwarta OQ-1 ([`docs/open-questions.md`](docs/open-questions.md)).
 
 Szczegóły: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), interfejsy: [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
 
@@ -58,11 +56,29 @@ Szczegóły: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), interfejsy: [`docs/
 | Statystyka | statsmodels, scipy |
 | Uczenie maszynowe | scikit-learn, XGBoost, Optuna, SHAP |
 | Backend / API | FastAPI, Pydantic |
-| Przechowywanie wyników | do ustalenia ([OQ-1](docs/open-questions.md)) |
+| Przechowywanie wyników | SQLite (tryb WAL), SQLAlchemy |
 | Frontend | Streamlit, Plotly |
 | Testy i jakość | pytest, ruff, GitHub Actions |
 | Uruchamianie | Docker, Docker Compose |
 
+
+## Uruchomienie
+
+Potrzebny jest Docker Desktop. W katalogu repozytorium:
+
+```bash
+cp .env.example .env            # tylko za pierwszym razem
+# rozpakuj folder data/ otrzymany od zespołu (wersja v20261112) do katalogu repozytorium
+docker compose up --build
+```
+
+- dashboard: http://localhost:8501
+- API i jego dokumentacja: http://localhost:8000/docs
+- eksperyment ze skryptu: `docker compose run --rm api python -m ptp.run experiments/<plik>.yaml`
+
+Każdy uruchamia własną instancję na swoim komputerze. Szczegóły: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+Testy i linter (poza Dockerem): `pip install -e ".[dev,api]"`, potem `pytest` i `ruff check .`.
 
 ## Zespół i podział ról
 
