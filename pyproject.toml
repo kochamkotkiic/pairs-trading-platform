@@ -53,8 +53,15 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.4",
 ]
+# Exploratory notebooks (notebooks/ only, never imported by src/).
+notebooks = [
+    "jupyter>=1.0",
+    "jupytext>=1.16",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+]
 # Everything at once: pip install -e ".[all]"
-all = ["ptp[data,ml,api,frontend,dev]"]
+all = ["ptp[data,ml,api,frontend,dev,notebooks]"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ptp"]
