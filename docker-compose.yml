@@ -1,30 +1,46 @@
-# Local stack. Start:  docker compose up -d     Stop:  docker compose down
-# Settings come from .env (copy .env.example to .env first); defaults below are used otherwise.
+# Local platform, one command (docs/ARCHITECTURE.md):
+#   docker compose up --build        start (dashboard: http://localhost:8501, API: http://localhost:8000/docs)
+#   docker compose down              stop (results are kept in the "results" volume)
+#   docker compose run --rm api python -m ptp.run experiments/e1_baseline.yaml   run an experiment
 #
-# Services so far: PostgreSQL only. The API and the Streamlit frontend are added in F1.
+# No database service: results are stored in SQLite inside the api container.
 
 name: ptp
 
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: ptp-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-ptp}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
-      POSTGRES_DB: ${POSTGRES_DB:-ptp}
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
     ports:
-      # host:container. Change the left number in .env if 5432 is taken on your machine.
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "${PTP_API_PORT:-8000}:8000"
     volumes:
-      # Named volume: data survives `docker compose down` (use `down -v` to wipe it).
-      - pgdata:/var/lib/postgresql/data
+      - ./data:/app/data                    # Parquet prices (shared version, outside git)
+      - ./models:/app/models                # trained ML models (outside git)
+      - ./experiments:/app/experiments:ro   # experiment YAML configs
+      # SQLite in WAL mode needs a Linux filesystem, so results live in a Docker
+      # volume, not in a Windows folder. Back up: docker compose cp api:/app/results ./results-backup
+      - results:/app/results
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
       timeout: 3s
-      retries: 10
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "${PTP_FRONTEND_PORT:-8501}:8501"
+    environment:
+      PTP_API_URL: http://api:8000          # service name inside the compose network
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
-  pgdata:
+  results:
