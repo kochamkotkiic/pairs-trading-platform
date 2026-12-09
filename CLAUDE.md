@@ -22,8 +22,7 @@ Main research question: **does ML improve classical pairs trading?** A negative 
 
 - **O1 — strategy and data analysis:** pair selection (PCA/clustering, sectors, cointegration), hedge ratios, Z-score signals, strategy plugins, risk/position sizing, performance metrics, statistical validation, pair charts in the UI.
 - **O2 — machine learning:** feature engineering, triple-barrier labeling, models (logistic regression baseline, Random Forest, XGBoost), purged + embargoed walk-forward CV, Optuna tuning, probability calibration, ML-impact analysis (ablations, SHAP, random-filter control), ML charts in the UI.
-- **O3 — software engineering:** architecture and contracts (`core/`), repo/CI, data loader (with O1), backtester (vectorized, then event-driven), result storage (SQLite), FastAPI, Streamlit app skeleton, automated tests incl. leakage tests, Docker Compose.
-- **The user (Emilia) is O3.** Default to the O3 perspective. When touching O1/O2 modules, stick to the contracts and do not redesign their internals.
+- **O3 — software engineering:** architecture and contracts (`core/`), repo/CI, data loader (with O1), backtester (vectorized, then event-driven), PostgreSQL DB, FastAPI, Streamlit app skeleton, automated tests incl. leakage tests, Docker Compose.
 - Dependencies: O2 needs O1's **trade log** to build training data (critical path). O1 and O2 need O3's **data loader** and a **vectorized backtester** early so they are never blocked. O3 needs O1/O2 code that matches the contracts.
 
 ## Source of truth
