@@ -52,9 +52,6 @@ class Correction:
     source: str
 
 
-# ---------------------------------------------------------------------------
-# The corrections we apply. One row per confirmed issue. Keep it short and readable.
-# ---------------------------------------------------------------------------
 CORRECTIONS: tuple[Correction, ...] = (
     Correction(
         ticker="DHR",
