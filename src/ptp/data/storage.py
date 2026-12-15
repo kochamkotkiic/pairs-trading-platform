@@ -8,7 +8,11 @@ Layout under the data directory (default ``./data``, override with ``PTP_DATA_DI
     meta/sectors.csv                    ticker, sector, industry
     universes/<name>.csv                optional custom ticker lists
 
-A version is the folder name (``v`` + download date). ``None`` means "newest".
+A version is the folder name. A raw download is ``v`` + download date (``v20261112``).
+A *derived* version adds a lowercase suffix (``v20261112c1``) and is produced by
+``ptp.data.clean`` from a raw version; see that module. ``None`` means "newest"
+(the last version alphabetically, so a ``c``-suffixed cleaned version wins over its raw
+base). Pin the version explicitly when you need the raw data.
 """
 
 from __future__ import annotations
@@ -35,7 +39,9 @@ PRICE_COLUMNS: tuple[str, ...] = (
     "volume",
 )
 CONTEXT_COLUMNS: tuple[str, ...] = ("date", "vix", "spx")
-VERSION_RE = re.compile(r"^v\d{8}$")
+# Raw download: 'v' + 8-digit date. Derived (cleaned) versions add a suffix, e.g. 'c1'.
+BASE_VERSION_RE = re.compile(r"^v\d{8}$")
+VERSION_RE = re.compile(r"^v\d{8}([a-z]\d+)?$")
 
 
 class DataNotFoundError(FileNotFoundError):

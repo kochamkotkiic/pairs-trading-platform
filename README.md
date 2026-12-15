@@ -31,7 +31,7 @@ Projekt obejmuje trzy dziedziny:
 
 ## Najważniejsze założenia
 
-- **Dane:** dzienne notowania spółek z S&P 500 (źródło: yfinance) **od 01.01.2010** do ostatniej zakończonej sesji przed dniem pobrania, przechowywane lokalnie w plikach Parquet (wersjonowane). Aktualna wersja zespołu: **`v20261112`** (04.01.2010 – 11.11.2026, 503 spółki); wszyscy używają tej samej kopii danych. Wyniki symulacji zapisujemy w **SQLite**.
+- **Dane:** dzienne notowania spółek z S&P 500 (źródło: yfinance) **od 01.01.2010** do ostatniej zakończonej sesji przed dniem pobrania, przechowywane lokalnie w plikach Parquet (wersjonowane). Aktualna wersja zespołu: **`v20261112`** (04.01.2010 – 11.11.2026, 503 spółki); wszyscy używają tej samej kopii danych. Dane surowe nie są modyfikowane — udokumentowane korekty nakłada krok `python -m ptp.data.clean`, tworząc wersję pochodną **`v20261112c1`** (korekta DHR, spin-off Fortive; szczegóły i walidacja w `notebooks/03_data_corrections.ipynb`). Wyniki symulacji zapisujemy w **SQLite**.
 - **Brak podglądania przyszłości:** każda decyzja (wybór par, parametry, trening modelu) opiera się wyłącznie na danych z przeszłości (podejście *walk-forward*).
 - **Realistyczna symulacja:** zlecenia realizowane po cenie otwarcia następnego dnia, z uwzględnieniem prowizji i poślizgu cenowego.
 - **Modułowość:** strategie i modele ML to wymienne wtyczki implementujące wspólne interfejsy.
