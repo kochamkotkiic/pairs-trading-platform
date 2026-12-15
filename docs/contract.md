@@ -83,6 +83,8 @@ Wersja danych (`v20261120`) jest zapisywana w każdej symulacji, żeby wyniki by
 
 **Zakres dat:** dane dzienne od **01.01.2010** do dnia poprzedzającego pobranie (bieżąca sesja może być niezakończona). Aktualna wersja zespołu: `v20261112` = 04.01.2010 – 11.11.2026. Symulacje (`walk_forward.start`) powinny zaczynać się na tyle późno, żeby pierwsze okno formowania mieściło się w danych (np. start 2012-01-01 przy `formation_months: 12`).
 
+**Wersje pochodne (korekty danych).** Dane surowe pobrane z yfinance są źródłem prawdy i nie są modyfikowane. Udokumentowane korekty jakości danych nakładamy osobnym krokiem `python -m ptp.data.clean`, który z wersji surowej tworzy **wersję pochodną** z sufiksem `c<N>` (np. `v20261112` → `v20261112c1`); lista korekt jest w `src/ptp/data/clean.py`, a `manifest.json` wersji pochodnej opisuje, co i dlaczego zmieniono. Nazwa wersji: surowa `^v\d{8}$`, pochodna dopuszcza sufiks (`^v\d{8}([a-z]\d+)?$`). `data_version=None` nadal znaczy „najnowsza" (alfabetycznie, więc wersja `c` wygrywa z surową) — w analizach pinujemy wersję jawnie, gdy potrzebujemy surowych danych. Aktualna wersja pochodna: `v20261112c1` = `v20261112` + korekta DHR (spin-off Fortive 2016-07-05: pola `adj_close`/`adj_open` dla `date < 2016-07-05` × 1.5633).
+
 ### 2.2 Interfejs
 
 ```python
@@ -628,4 +630,5 @@ def test_signals_do_not_look_ahead(sample_prices, pairs, strategy, params):
 | 0.1 | 12.11.2026 | O3 | §2.1: ustalony zakres danych od 01.01.2010 do dnia przed pobraniem; wersja `v20261112` (zmiana niełamiąca) |
 | 0.1 | 12.11.2026 | O3 | §9: nowa wartość `exit_reason = "reversal"` dla bezpośredniego odwrócenia pozycji (zmiana niełamiąca, do akceptacji) |
 | 0.1 | 27.11.2026 | O3 | §13: technologia przechowywania wyników (wcześniej PostgreSQL) przeniesiona do kwestii otwartych (OQ-1); zakres przechowywanych danych bez zmian (zmiana niełamiąca) |
+| 0.1 | 15.12.2026 | O1 | §2.1: wersje pochodne (korekty danych) z sufiksem `c<N>`, krok `ptp.data.clean`, rozszerzony wzorzec nazwy wersji; wersja `v20261112c1` (korekta DHR). Zmiana niełamiąca (surowe wersje działają jak dotąd) |
 | 0.1 | 04.12.2026 | O3 | §13: technologia przechowywania wyników: SQLite (WAL) przez SQLAlchemy (OQ-1); §12: endpoint `/backtests/{run_id}/pairs`, kolejka FIFO (jedna symulacja naraz), 409 przy usuwaniu działającego przebiegu (zmiany niełamiące) |
