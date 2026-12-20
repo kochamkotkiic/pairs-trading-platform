@@ -10,8 +10,8 @@ Long simulations run in the background: ``POST /backtests`` stores the run as
 the rest wait in a FIFO queue. The queue lives in this process, so the API must run
 as ONE process (no ``uvicorn --workers N``).
 
-Not implemented yet: ``/universes``, ``/pairs/discover``, ``/backtests/compare``
-(they need O1's pair selection and the dashboard design, OQ-2).
+Not implemented yet: ``/pairs/discover`` and ``/backtests/compare`` (the dashboard
+compares runs by reading each run's metrics and equity).
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ from pydantic import BaseModel
 
 from ptp.core.config import BacktestConfig
 from ptp.core.registry import CATEGORIES, RegistryError, available, get
+from ptp.data.loader import get_prices, get_sectors
+from ptp.data.storage import DataNotFoundError, resolve_version
 from ptp.db.repository import Repository, RunNotFoundError
 from ptp.run import check_plugins, execute_run, load_plugins
 
@@ -42,6 +44,11 @@ class RunCreated(BaseModel):
 class PluginInfo(BaseModel):
     name: str
     params_schema: dict[str, Any] | None
+
+
+class UniverseInfo(BaseModel):
+    name: str  # value for BacktestConfig.universe, e.g. "sector:Energy"
+    n_tickers: int
 
 
 def create_app(repo: Repository | None = None) -> FastAPI:
@@ -79,6 +86,40 @@ def create_app(repo: Repository | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/universes", response_model=list[UniverseInfo])
+    def list_universes() -> list[UniverseInfo]:
+        """``sp500`` first, then one entry per sector, largest first."""
+        try:
+            sectors = get_sectors()
+        except DataNotFoundError as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from None
+        counts = sectors.value_counts()
+        out = [UniverseInfo(name="sp500", n_tickers=len(sectors))]
+        out += [UniverseInfo(name=f"sector:{name}", n_tickers=int(n)) for name, n in counts.items()]
+        return out
+
+    @app.get("/prices")
+    def prices(
+        tickers: str = Query(..., description="Comma-separated, e.g. KO,PEP"),
+        start: str = Query(..., description="YYYY-MM-DD"),
+        end: str = Query(..., description="YYYY-MM-DD"),
+        data_version: str | None = None,
+    ) -> Response:
+        """Adjusted close prices (wide: ``date`` + one column per ticker), e.g. for pair charts."""
+        names = [t.strip().upper() for t in tickers.split(",") if t.strip()]
+        if not names or len(names) > 20:
+            raise HTTPException(422, "Give 1-20 comma-separated tickers")
+        try:
+            start_ts, end_ts = pd.Timestamp(start), pd.Timestamp(end)
+        except ValueError:
+            raise HTTPException(422, "start and end must be dates (YYYY-MM-DD)") from None
+        try:
+            version = resolve_version("prices", data_version)
+            df = get_prices(names, start_ts, end_ts, "adj_close", version)
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from None
+        return _json_records(df.reset_index())
 
     @app.get("/plugins/{category}", response_model=list[PluginInfo])
     def list_plugins(category: str) -> list[PluginInfo]:

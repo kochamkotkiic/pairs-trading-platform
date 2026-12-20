@@ -538,7 +538,8 @@ Dodanie nowej strategii lub modelu = nowa klasa z dekoratorem `@register` + impo
 | Metoda | Ścieżka | Wejście | Wyjście |
 |---|---|---|---|
 | GET | `/health` | – | `{"status": "ok"}` |
-| GET | `/universes` | – | `list[{name, n_tickers}]` |
+| GET | `/universes` | – | `list[{name, n_tickers}]`: `sp500`, potem `sector:<nazwa>` (od największego) |
+| GET | `/prices` | `?tickers=KO,PEP&start=&end=&data_version=` | ceny `adj_close`: `date` + kolumna na ticker (np. wykres nóg pary) |
 | GET | `/plugins/{category}` | – | `list[{name, params_schema}]` (JSON Schema z `params_model`) |
 | POST | `/pairs/discover` | `{universe, formation_start, formation_end, selector, params}` | `list[Pair]` |
 | POST | `/backtests` | `BacktestConfig` | `{run_id, status}` (HTTP 202) |
@@ -632,3 +633,4 @@ def test_signals_do_not_look_ahead(sample_prices, pairs, strategy, params):
 | 0.1 | 27.11.2026 | O3 | §13: technologia przechowywania wyników (wcześniej PostgreSQL) przeniesiona do kwestii otwartych (OQ-1); zakres przechowywanych danych bez zmian (zmiana niełamiąca) |
 | 0.1 | 15.12.2026 | O1 | §2.1: wersje pochodne (korekty danych) z sufiksem `c<N>`, krok `ptp.data.clean`, rozszerzony wzorzec nazwy wersji; wersja `v20261112c1` (korekta DHR). Zmiana niełamiąca (surowe wersje działają jak dotąd) |
 | 0.1 | 04.12.2026 | O3 | §13: technologia przechowywania wyników: SQLite (WAL) przez SQLAlchemy (OQ-1); §12: endpoint `/backtests/{run_id}/pairs`, kolejka FIFO (jedna symulacja naraz), 409 przy usuwaniu działającego przebiegu (zmiany niełamiące) |
+| 0.1 | 20.12.2026 | O3 | §12: zaimplementowany `/universes`, nowy endpoint `/prices` dla dashboardu (zmiany niełamiące) |

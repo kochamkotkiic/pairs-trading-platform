@@ -5,7 +5,7 @@ Decyzje, których zespół jeszcze nie podjął. Nie rozstrzygamy ich w kodzie �
 | ID | Pytanie | Status | Od | Właściciel |
 |---|---|---|---|---|
 | OQ-1 | W czym przechowywać wyniki symulacji? | rozstrzygnięte 04.12.2026 | 27.11.2026 | O3 |
-| OQ-2 | Jak ma wyglądać dashboard? | otwarte | 27.11.2026 | O3 (+O1, O2) |
+| OQ-2 | Jak ma wyglądać dashboard? | rozstrzygnięte 20.12.2026 | 27.11.2026 | O3 (+O1, O2) |
 | OQ-3 | Jaka będzie finalna infrastruktura platformy? | rozstrzygnięte 04.12.2026 | 27.11.2026 | O3 |
 
 ## OQ-1: Przechowywanie wyników symulacji
@@ -35,6 +35,16 @@ Decyzje, których zespół jeszcze nie podjął. Nie rozstrzygamy ich w kodzie �
 **Od tej decyzji zależą:** endpointy API potrzebne interfejsowi (`docs/contract.md` §12), zakres prac O3 w F1 i F3, wkład O1 i O2 w interfejs.
 
 **Proponowany krok:** szkic ekranów (np. makieta) do omówienia w zespole, a potem z prowadzącym.
+
+**Decyzja (20.12.2026).** Pięć stron w Streamlit (`frontend/`), według makiety v2 na prawdziwych przebiegach:
+
+1. **New backtest:** wybór sektora i parametrów strategii (lookback, progi Z-score), koszty. Stała metoda badania: okres rozwojowy 2010–2022, formowanie 5 lat, handel i krok 6 miesięcy, ustawienia wyboru par zespołu (podgląd tylko do odczytu). Hold-out 2023–2026 widoczny, ale zablokowany. Filtr ML od fazy F2.
+2. **Runs:** lista przebiegów ze statusem i metrykami; otwieranie, porównywanie, usuwanie.
+3. **Run results:** metryki, krzywa kapitału ze spadkami, powody zamknięcia, wynik każdego okna, historia transakcji.
+4. **Pair explorer:** pary w oknie, Z-score spreadu z transakcjami, ceny obu spółek, stabilność par między oknami.
+5. **Compare runs:** krzywe kapitału i metryki kilku przebiegów; miejsca na porównanie z ML, przedział ufności Sharpe'a i ważność cech (wymagają uzgodnień w kontrakcie).
+
+Dashboard rozmawia wyłącznie z API; do tego dodano `/universes` i `/prices` (`docs/contract.md` §12).
 
 ## OQ-3: Finalna infrastruktura
 

@@ -9,8 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN pip install "streamlit>=1.33" "plotly>=5.20" "requests>=2.31" "pandas>=2.2"
+RUN pip install "streamlit>=1.50" "plotly>=5.20" "requests>=2.31" "pandas>=2.2" "pyyaml>=6.0"
 
+COPY .streamlit ./.streamlit
 COPY frontend ./frontend
 
 EXPOSE 8501
