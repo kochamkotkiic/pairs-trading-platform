@@ -134,3 +134,21 @@ def test_only_one_simulation_runs_at_a_time(
 
     assert [r["status"] for r in runs] == ["done"] * 3
     assert peak[0] == 1
+
+
+def test_universes_lists_sp500_and_sectors(client: TestClient) -> None:
+    universes = {u["name"]: u["n_tickers"] for u in client.get("/universes").json()}
+    assert universes["sp500"] == 3
+    assert universes["sector:Test"] == 2
+    assert universes["sector:Other"] == 1
+
+
+def test_prices_returns_wide_adjusted_close(client: TestClient) -> None:
+    rows = client.get(
+        "/prices", params={"tickers": "AAA,BBB", "start": "2016-01-01", "end": "2016-01-31"}
+    ).json()
+    assert rows and set(rows[0]) == {"date", "AAA", "BBB"}
+    assert rows[0]["date"] >= "2016-01-01" and rows[-1]["date"] <= "2016-01-31"
+    assert (
+        client.get("/prices", params={"tickers": "", "start": "x", "end": "y"}).status_code == 422
+    )

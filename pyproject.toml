@@ -41,9 +41,10 @@ api = [
 ]
 # Frontend (O3 skeleton, O1/O2 charts).
 frontend = [
-    "streamlit>=1.33",
+    "streamlit>=1.50",
     "plotly>=5.20",
     "requests>=2.31",
+    "pyyaml>=6.0",
 ]
 # Development tools.
 dev = [
@@ -78,7 +79,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests"]
+src = ["src", "tests", "frontend"]
 
 [tool.ruff.format]
 # Contract/docs code blocks are hand-aligned for readability; do not reformat them.

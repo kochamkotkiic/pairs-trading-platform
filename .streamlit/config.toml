@@ -1,0 +1,11 @@
+# Streamlit settings for the dashboard (frontend/). Used when you run
+# `streamlit run frontend/app.py` from the repo root, and copied into the frontend image.
+[theme]
+base = "light"
+primaryColor = "#1D4ED8"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
