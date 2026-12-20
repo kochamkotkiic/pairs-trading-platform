@@ -11,9 +11,15 @@ from ptp.risk.equal_dollar import EqualDollarSizer
 
 def _pair() -> Pair:
     return Pair(
-        pair_id=make_pair_id("AAA", "BBB"), ticker_a="AAA", ticker_b="BBB",
-        hedge_ratio=2.0, intercept=0.0, half_life=20.0, pvalue=0.01,
-        spread_mean=0.0, spread_std=0.01,
+        pair_id=make_pair_id("AAA", "BBB"),
+        ticker_a="AAA",
+        ticker_b="BBB",
+        hedge_ratio=2.0,
+        intercept=0.0,
+        half_life=20.0,
+        pvalue=0.01,
+        spread_mean=0.0,
+        spread_std=0.01,
         formation_start=pd.Timestamp("2015-01-01").date(),
         formation_end=pd.Timestamp("2015-12-31").date(),
     )

@@ -52,8 +52,15 @@ class _Candidate:
     """A pair that passed the hard filters, awaiting Benjamini-Hochberg and ranking."""
 
     __slots__ = (
-        "ticker_a", "ticker_b", "beta", "alpha", "pvalue",
-        "half_life", "hurst", "spread_mean", "spread_std",
+        "ticker_a",
+        "ticker_b",
+        "beta",
+        "alpha",
+        "pvalue",
+        "half_life",
+        "hurst",
+        "spread_mean",
+        "spread_std",
     )
 
     def __init__(self, **kw: object) -> None:

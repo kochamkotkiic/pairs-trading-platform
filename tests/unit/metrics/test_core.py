@@ -16,8 +16,12 @@ def _equity(values: list[float], initial: float) -> pd.DataFrame:
     idx = pd.bdate_range("2016-01-04", periods=len(values))
     df = pd.DataFrame(
         {
-            "date": idx, "equity": values, "cash": values,
-            "gross_exposure": 0.0, "n_open_pairs": 0, "daily_ret": daily_ret,
+            "date": idx,
+            "equity": values,
+            "cash": values,
+            "gross_exposure": 0.0,
+            "n_open_pairs": 0,
+            "daily_ret": daily_ret,
         }
     )
     return df.loc[:, list(EQUITY_COLUMNS)]
@@ -48,12 +52,30 @@ def test_trade_stats():
     equity = _equity([1_000_100, 1_000_050], 1_000_000)
     trades = pd.DataFrame(
         [
-            {"pnl": 100.0, "costs": 1.0, "ret": 0.01, "holding_days": 5,
-             "qty_a": 10, "qty_b": -5, "entry_price_a": 50, "exit_price_a": 51,
-             "entry_price_b": 100, "exit_price_b": 99},
-            {"pnl": -50.0, "costs": 1.0, "ret": -0.005, "holding_days": 3,
-             "qty_a": 10, "qty_b": -5, "entry_price_a": 50, "exit_price_a": 49,
-             "entry_price_b": 100, "exit_price_b": 101},
+            {
+                "pnl": 100.0,
+                "costs": 1.0,
+                "ret": 0.01,
+                "holding_days": 5,
+                "qty_a": 10,
+                "qty_b": -5,
+                "entry_price_a": 50,
+                "exit_price_a": 51,
+                "entry_price_b": 100,
+                "exit_price_b": 99,
+            },
+            {
+                "pnl": -50.0,
+                "costs": 1.0,
+                "ret": -0.005,
+                "holding_days": 3,
+                "qty_a": 10,
+                "qty_b": -5,
+                "entry_price_a": 50,
+                "exit_price_a": 49,
+                "entry_price_b": 100,
+                "exit_price_b": 101,
+            },
         ]
     )
     m = compute_metrics(equity, trades)
