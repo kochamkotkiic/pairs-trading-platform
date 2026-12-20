@@ -21,6 +21,10 @@ venv/
 htmlcov/
 .ipynb_checkpoints/
 
+# Heavy, regenerable notebook caches (small deterministic caches may be committed)
+/notebooks/sp500_eda_cache/
+/notebooks/pairs_tables/
+
 # Experiment outputs / models
 /results/
 /models/
